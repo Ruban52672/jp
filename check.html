@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Asset check – The Story of JP</title>
+<style>
+body{margin:0;padding:24px;background:#080808;color:#f5f1eb;font:15px/1.6 system-ui,sans-serif}
+h1{font-size:20px;margin:0 0 4px}p{color:#fff9;margin:0 0 18px}
+#sum{font-weight:600;margin-bottom:14px}
+.row{display:flex;gap:12px;padding:6px 10px;border-bottom:1px solid #ffffff14;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.row b{width:70px;flex:none}.ok b{color:#6fd46f}.bad b{color:#ff6b1a}.bad{background:#ff6b1a14}
+</style></head><body>
+<h1>Asset check</h1><p>Open this page from the same place as index.html (your GitHub Pages address + /check.html). It tries to load every photo, the video and the music, and lists what is missing.</p>
+<div id="sum">Checking…</div><div id="out"></div>
+<script>
+const files=[];
+for(let i=1;i<=5;i++)files.push(['image',`images/childhood/childhood-${String(i).padStart(2,'0')}.jpg`]);
+for(let i=1;i<=10;i++)files.push(['image',`images/diploma/diploma-${String(i).padStart(2,'0')}.jpg`]);
+for(let i=1;i<=7;i++)files.push(['image',`images/b.tech/b.tech-${String(i).padStart(2,'0')}.jpg`]);
+files.push(['image','images/hero-portrait.webp'],['video','videos/btech-memories.mp4'],['audio','audio/Happy-Birthday.mp3']);
+const out=document.getElementById('out');let bad=0,done=0;
+function show(kind,src,ok){const d=document.createElement('div');d.className='row '+(ok?'ok':'bad');d.innerHTML=`<b>${ok?'OK':'MISSING'}</b><span>${kind}</span><span>${src}</span>`;out.appendChild(d);if(!ok)bad++;
+  if(++done===files.length)document.getElementById('sum').textContent=bad?`${bad} of ${files.length} files missing or unreadable (see orange rows). Names are case-sensitive.`:`All ${files.length} files found and readable.`}
+files.forEach(([k,src])=>{
+  const url=src+'?c='+Date.now();
+  if(k==='image'){const i=new Image();i.onload=()=>show(k,src,i.naturalWidth>0);i.onerror=()=>show(k,src,false);i.src=url}
+  else{const e=document.createElement(k);e.preload='metadata';e.onloadedmetadata=()=>show(k,src,true);e.onerror=()=>show(k,src,false);e.src=url}
+});
+</script></body></html>
